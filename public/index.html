@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafe Menü</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Georgia', serif; background: #2c1810; min-height: 100vh; padding-bottom: 80px; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; color: #f4e4c1; margin-bottom: 30px; padding: 40px 20px; background: linear-gradient(135deg, #6b4423 0%, #3e2723 100%); border-top: 4px solid #d4a574; border-bottom: 4px solid #d4a574; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
+        header::before { content: '☕'; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); font-size: 50px; background: #6b4423; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 4px solid #d4a574; }
+        header h1 { font-size: 38px; margin-bottom: 10px; margin-top: 20px; font-weight: 400; letter-spacing: 3px; text-transform: uppercase; color: #d4a574; }
+        .subtitle { font-size: 16px; letter-spacing: 2px; font-style: italic; color: #f4e4c1; }
+        .category-tabs { display: flex; gap: 10px; margin-bottom: 30px; overflow-x: auto; padding: 10px 0; border-bottom: 2px solid #6b4423; }
+        .tab-btn { padding: 12px 24px; border: 2px solid #6b4423; background: transparent; color: #d4a574; cursor: pointer; white-space: nowrap; transition: all 0.3s; font-family: 'Georgia', serif; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+        .tab-btn:hover { background: #6b4423; color: #f4e4c1; }
+        .tab-btn.active { background: #6b4423; color: #f4e4c1; border-color: #d4a574; }
+        .category-section { margin-bottom: 40px; }
+        .category-title { color: #d4a574; margin-bottom: 20px; padding: 15px 20px; background: rgba(107, 68, 35, 0.3); border-left: 5px solid #d4a574; font-size: 22px; letter-spacing: 2px; text-transform: uppercase; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; }
+        .menu-item { background: linear-gradient(135deg, #3e2723 0%, #4a2c2a 100%); padding: 25px 20px; border: 2px solid #6b4423; text-align: center; transition: all 0.3s; }
+        .menu-item:hover { transform: translateY(-5px); border-color: #d4a574; }
+        .item-emoji { font-size: 50px; margin-bottom: 15px; }
+        .menu-item h4 { color: #f4e4c1; margin-bottom: 12px; font-size: 17px; letter-spacing: 1px; }
+        .price { color: #d4a574; font-weight: bold; font-size: 20px; }
+        .feedback-btn { position: fixed; bottom: 20px; right: 20px; padding: 16px 28px; background: linear-gradient(135deg, #6b4423 0%, #3e2723 100%); color: #f4e4c1; border: 2px solid #d4a574; font-size: 15px; cursor: pointer; z-index: 100; font-family: 'Georgia', serif; letter-spacing: 1px; text-transform: uppercase; }
+        .feedback-btn:hover { transform: translateY(-3px); }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); }
+        .modal-content { background: linear-gradient(135deg, #3e2723 0%, #2c1810 100%); margin: 10% auto; padding: 40px; border: 3px solid #6b4423; max-width: 500px; position: relative; }
+        .close { position: absolute; right: 20px; top: 15px; font-size: 30px; cursor: pointer; color: #d4a574; }
+        .modal-content h2 { color: #d4a574; margin-bottom: 10px; letter-spacing: 2px; text-transform: uppercase; }
+        .modal-content p { color: #f4e4c1; margin-bottom: 25px; }
+        #feedbackForm input, #feedbackForm textarea { width: 100%; padding: 14px; border: 2px solid #6b4423; background: rgba(62, 39, 35, 0.5); color: #f4e4c1; font-size: 15px; margin-bottom: 15px; font-family: 'Georgia', serif; }
+        #feedbackForm input:focus, #feedbackForm textarea:focus { outline: none; border-color: #d4a574; }
+        .rating-input { margin-bottom: 20px; }
+        .rating-input label { display: block; margin-bottom: 12px; color: #d4a574; letter-spacing: 1px; }
+        .stars { display: flex; gap: 12px; font-size: 36px; justify-content: center; }
+        .star { cursor: pointer; transition: all 0.2s; opacity: 0.3; }
+        .star:hover { transform: scale(1.2); opacity: 1; }
+        .submit-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #6b4423 0%, #3e2723 100%); color: #f4e4c1; border: 2px solid #d4a574; font-size: 16px; cursor: pointer; font-family: 'Georgia', serif; letter-spacing: 2px; text-transform: uppercase; }
+        .loading, .no-items { text-align: center; color: #d4a574; padding: 40px; background: rgba(107, 68, 35, 0.2); border: 2px solid #6b4423; }
+        @media (max-width: 600px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>☕ Kampüs Kafe</h1>
+            <p class="subtitle">Hoş Geldiniz!</p>
+        </header>
+        
+        <!-- Kategori Filtreleme -->
+        <div class="category-tabs">
+            <button class="tab-btn active" onclick="filterCategory(null)">Tümü</button>
+            <button class="tab-btn" onclick="filterCategory('Sıcak İçecekler')">Sıcak</button>
+            <button class="tab-btn" onclick="filterCategory('Soğuk İçecekler')">Soğuk</button>
+            <button class="tab-btn" onclick="filterCategory('Yiyecekler')">Yiyecek</button>
+            <button class="tab-btn" onclick="filterCategory('Tatlılar')">Tatlı</button>
+        </div>
+        
+        <!-- Menü Listesi -->
+        <div id="menuList"></div>
+        
+        <!-- Geri Bildirim Butonu -->
+        <button class="feedback-btn" onclick="openFeedbackModal()">
+            💬 Geri Bildirim Bırak
+        </button>
+    </div>
+    
+    <!-- Geri Bildirim Modal -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFeedbackModal()">&times;</span>
+            <h2>Geri Bildirim</h2>
+            <p>Görüşleriniz bizim için değerli!</p>
+            
+            <form id="feedbackForm">
+                <input type="text" id="nameInput" placeholder="Adınız *" required>
+                
+                <div class="rating-input">
+                    <label>Puanınız:</label>
+                    <div class="stars">
+                        <span class="star" data-rating="1">⭐</span>
+                        <span class="star" data-rating="2">⭐</span>
+                        <span class="star" data-rating="3">⭐</span>
+                        <span class="star" data-rating="4">⭐</span>
+                        <span class="star" data-rating="5">⭐</span>
+                    </div>
+                    <input type="hidden" id="ratingInput" required>
+                </div>
+                
+                <textarea id="commentInput" placeholder="Yorumunuz (opsiyonel)" rows="4"></textarea>
+                
+                <button type="submit" class="submit-btn">Gönder</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
